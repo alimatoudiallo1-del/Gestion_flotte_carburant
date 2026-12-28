@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'inscription.dart';
 
 // Écran de connexion. StatefulWidget : son affichage peut changer
@@ -27,13 +28,20 @@ class _EcranConnexionState extends State<EcranConnexion> {
   }
 
   // Appelée quand on clique sur « Se connecter »
-  void _seConnecter() {
-    // validate() exécute toutes les vérifications des champs
-    if (_formKey.currentState!.validate()) {
-      // Firebase viendra ici
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Formulaire valide')),
+  Future<void> _seConnecter() async {
+    if (!_formKey.currentState!.validate()) return;
+    try {
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: _email.text.trim(),
+        password: _motDePasse.text,
       );
+      // Rien d'autre : main.dart affiche l'accueil tout seul
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+      var texte = 'Erreur : ${e.code}';
+      if (e.code == 'invalid-credential') texte = 'Email ou mot de passe incorrect';
+      if (e.code == 'network-request-failed') texte = 'Pas de connexion Internet';
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texte)));
     }
   }
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 // Écran de création de compte
 class EcranInscription extends StatefulWidget {
@@ -18,6 +19,8 @@ class _EcranInscriptionState extends State<EcranInscription> {
   final _telephone = TextEditingController();
   final _email = TextEditingController();
   final _motDePasse = TextEditingController();
+  // true pendant que Firebase répond
+  bool _chargement = false;
   // Rôle choisi dans la liste (valeur par défaut)
   String _role = 'Conducteur';
 
@@ -57,13 +60,37 @@ class _EcranInscriptionState extends State<EcranInscription> {
   }
 
   // Appelée quand on clique sur « S'inscrire »
-  void _sInscrire() {
-    if (_formKey.currentState!.validate()) {
-      // Firebase viendra ici
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Formulaire valide')),
+  Future<void> _sInscrire() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _chargement = true);
+    try {
+      // Crée le compte dans Firebase Authentication
+      final resultat = await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        email: _email.text.trim(),
+        password: _motDePasse.text,
       );
+      await resultat.user?.updateDisplayName('${_prenom.text} ${_nom.text}');
+      if (!mounted) return; // l'écran a peut-être été fermé
+      _message('Compte créé');
+      Navigator.pop(context); // retour à la connexion
+    } on FirebaseAuthException catch (e) {
+      // Traduit les erreurs de Firebase
+      if (e.code == 'email-already-in-use') {
+        _message('Cet email est déjà utilisé');
+      } else if (e.code == 'network-request-failed') {
+        _message('Pas de connexion Internet');
+      } else {
+        _message('Erreur : ${e.code}');
+      }
+    } finally {
+      if (mounted) setState(() => _chargement = false);
     }
+  }
+
+  // Affiche un petit message en bas de l'écran
+  void _message(String texte) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texte)));
   }
 
   @override
@@ -120,8 +147,9 @@ class _EcranInscriptionState extends State<EcranInscription> {
                   const SizedBox(height: 24),
                   // Bouton d'inscription
                   FilledButton(
-                    onPressed: _sInscrire,
-                    child: const Text("S'inscrire"),
+                    // Bouton désactivé pendant le chargement
+                    onPressed: _chargement ? null : _sInscrire,
+                    child: Text(_chargement ? 'Patiente...' : "S'inscrire"),
                   ),
                 ],
               ),
