@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 // Écran de création de compte
 class EcranInscription extends StatefulWidget {
@@ -70,6 +71,18 @@ class _EcranInscriptionState extends State<EcranInscription> {
         password: _motDePasse.text,
       );
       await resultat.user?.updateDisplayName('${_prenom.text} ${_nom.text}');
+            // Enregistre la fiche : users / identifiant du compte
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(resultat.user!.uid)
+          .set({
+        'nom': _nom.text.trim(),
+        'prenom': _prenom.text.trim(),
+        'adresse': _adresse.text.trim(),
+        'telephone': _telephone.text.trim(),
+        'email': _email.text.trim(),
+        'role': _role,
+      });
       if (!mounted) return; // l'écran a peut-être été fermé
       _message('Compte créé');
       Navigator.pop(context); // retour à la connexion
