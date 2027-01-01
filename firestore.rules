@@ -1,0 +1,83 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Vérifie que l'utilisateur est authentifié.
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Vérifie que l'utilisateur possède un compte actif.
+    function isActiveUser() {
+      return isAuthenticated()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.actif == true;
+    }
+
+    // Vérifie le rôle gestionnaire.
+    function isManager() {
+      return isActiveUser()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'gestionnaire';
+    }
+
+    // Vérifie le rôle conducteur.
+    function isDriver() {
+      return isActiveUser()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'conducteur';
+    }
+
+    // COLLECTION USERS
+    match /users/{userId} {
+      allow get: if isActiveUser()
+        && (request.auth.uid == userId || isManager());
+
+      allow list: if isManager();
+
+      allow create, update, delete: if false;
+    }
+
+    // COLLECTION VEHICULES
+    match /vehicules/{vehiculeId} {
+      allow read: if isActiveUser()
+        && (isManager() || resource.data.actif == true);
+
+      allow write: if false;
+    }
+
+    // COLLECTION STATIONS
+    match /stations/{stationId} {
+      allow read: if isActiveUser()
+        && (isManager() || resource.data.actif == true);
+
+      allow write: if false;
+    }
+
+    // COLLECTION AFFECTATIONS
+    match /affectations/{affectationId} {
+      allow read: if isActiveUser()
+        && (
+          isManager()
+          || (isDriver() && resource.data.conducteurId == request.auth.uid)
+        );
+
+      allow write: if false;
+    }
+
+    // COLLECTION BONS DE CARBURANT
+    match /bons_carburant/{bonId} {
+      allow read: if isActiveUser()
+        && (
+          isManager()
+          || (isDriver() && resource.data.conducteurId == request.auth.uid)
+        );
+
+      allow write: if false;
+    }
+
+    // REFUS DE TOUT ACCES NON DEFINI CI-DESSUS
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

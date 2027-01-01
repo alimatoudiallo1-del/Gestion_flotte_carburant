@@ -1,0 +1,43 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "gestion-flotte-carburant-1d31d",
+          "appId": "1:149239543647:android:66ef2080d71b68ff63a8ea",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "gestion-flotte-carburant-1d31d",
+          "configurations": {
+            "android": "1:149239543647:android:66ef2080d71b68ff63a8ea",
+            "ios": "1:149239543647:ios:44967538208e4b1a63a8ea",
+            "macos": "1:149239543647:ios:44967538208e4b1a63a8ea",
+            "web": "1:149239543647:web:2f872546f871be4363a8ea",
+            "windows": "1:149239543647:web:58079c9657be1b5963a8ea"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "database": "(default)",
+    "location": "africa-south1",
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+ "emulators": {
+  "auth": {
+    "port": 9099
+  },
+  "firestore": {
+    "port": 8080
+  },
+  "ui": {
+    "enabled": true,
+    "port": 4000
+  }
+}
+}

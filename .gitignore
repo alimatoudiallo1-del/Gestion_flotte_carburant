@@ -32,6 +32,7 @@ migrate_working_dir/
 .pub/
 /build/
 /coverage/
+.flutter-plugins
 
 # Symbolication related
 app.*.symbols
@@ -46,3 +47,26 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Fichiers sensibles
+.env
+.env.*
+!.env.example
+**/serviceAccountKey.json
+
+# Dépendances Node.js
+node_modules/
+
+# Journaux
+*.log
+
+# Données locales Firebase Emulator
+emulator-data/
+
+# Fichiers temporaires
+*.tmp
+*.bak
+
+# Ressources locales des assistants
+.agents/
+skills-lock.json
